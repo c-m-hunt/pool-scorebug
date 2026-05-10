@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"net"
 	"net/http"
 	"time"
 
@@ -53,6 +54,7 @@ func Start(config Config) {
 	r.Static("/admin", "../client/build")
 	r.Static("/scorebug", "../client/build")
 	r.Static("/scoreboard", "../client/build")
+	r.Static("/sidebar", "../client/build")
 	r.Static("/static", "../client/build/static")
 	r.GET("/match", api.GetScorebug)
 	r.POST("/match", func(ctx *gin.Context) {
@@ -77,6 +79,12 @@ func Start(config Config) {
 	r.GET("/ws", handleConnections)
 	go handleMessages()
 
+	// Get network IP
+	err, ip := getNetworkIp()
+	if err != nil {
+		log.Error(err)
+	}
+	log.Info(fmt.Sprintf("Server started on http://%s:8080/admin", ip))
 	// Start server
 	r.Run()
 }
@@ -118,4 +126,18 @@ func handleMessages() {
 			}
 		}
 	}
+}
+
+func getNetworkIp() (error, string) {
+    addrs, err := net.InterfaceAddrs()
+    if err != nil {
+        panic(err)
+    }
+    for _, addr := range addrs {
+        ipNet, ok := addr.(*net.IPNet)
+        if ok && !ipNet.IP.IsLoopback() && ipNet.IP.To4() != nil {
+			return nil, ipNet.IP.String()
+        }
+    }
+	return nil, ""
 }

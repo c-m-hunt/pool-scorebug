@@ -1,5 +1,5 @@
 # Client build
-FROM node:21-alpine as client-builder
+FROM node:22-alpine as client-builder
 
 WORKDIR /app
 

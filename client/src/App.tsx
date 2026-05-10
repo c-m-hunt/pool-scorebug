@@ -4,6 +4,7 @@ import "./App.css";
 import { Admin } from "./components/Admin";
 import { Scoreboard } from "./components/Scoreboard";
 import { Scorebug } from "./components/Scorebug";
+import { Sidebar } from "./components/Sidebar";
 import { useLiveScorebugService } from "./services/liveService";
 
 const App = () => {
@@ -13,6 +14,7 @@ const App = () => {
 				<Route path="/admin" element={<Admin />} />
 				<Route path="/scoreboard" element={<ScoreboardWrapper />} />
 				<Route path="/scorebug" element={<ScorebugWrapper />} />
+				<Route path="/sidebar" element={<SidebarWrapper/>} />
 			</Routes>
 		</Router>
 	);
@@ -47,5 +49,21 @@ const ScoreboardWrapper = () => {
 		</div>
 	);
 };
+
+const SidebarWrapper = () => {
+	const { scorebug } = useLiveScorebugService();
+	return (
+		<div>
+			{scorebug && (
+				<Sidebar
+					match={scorebug.match}
+					games={scorebug.games}
+					config={scorebug.config}
+				/>
+			)}
+		</div>
+	);
+}
+
 
 export default App;
