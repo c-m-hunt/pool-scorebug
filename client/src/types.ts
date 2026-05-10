@@ -4,7 +4,11 @@ export interface Scorebug {
 	config: Config;
 }
 
+export type MatchType = "team" | "single";
+
 export interface Config {
+	matchType: MatchType;
+	raceTo: number;
 	showTeamScore: boolean;
 	showPlayerScore: boolean;
 	description?: string;
@@ -15,6 +19,7 @@ export interface Match {
 	awayTeam: string;
 	homeScore: number;
 	awayScore: number;
+	homeColour?: PlayingColour;
 }
 
 export interface Game {

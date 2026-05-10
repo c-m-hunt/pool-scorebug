@@ -18,16 +18,19 @@ type Scorebug struct {
 }
 
 type Config struct {
-	ShowTeamScore   bool `json:"showTeamScore"`
-	ShowPlayerScore bool `json:"showPlayerScore"`
-	Description	 string `json:"description"`
+	MatchType       string `json:"matchType"`
+	RaceTo          int    `json:"raceTo"`
+	ShowTeamScore   bool   `json:"showTeamScore"`
+	ShowPlayerScore bool   `json:"showPlayerScore"`
+	Description     string `json:"description"`
 }
 
 type Match struct {
-	HomeTeam  string `json:"homeTeam"`
-	AwayTeam  string `json:"awayTeam"`
-	HomeScore int    `json:"homeScore"`
-	AwayScore int    `json:"awayScore"`
+	HomeTeam   string `json:"homeTeam"`
+	AwayTeam   string `json:"awayTeam"`
+	HomeScore  int    `json:"homeScore"`
+	AwayScore  int    `json:"awayScore"`
+	HomeColour string `json:"homeColour"`
 }
 
 type Game struct {
@@ -41,6 +44,8 @@ type Game struct {
 
 var scorebug *Scorebug = &Scorebug{
 	Config: Config{
+		MatchType:       "team",
+		RaceTo:          5,
 		ShowTeamScore:   true,
 		ShowPlayerScore: true,
 	},
@@ -117,6 +122,8 @@ func SetScorebug(c *gin.Context) *Scorebug {
 func ResetState(c *gin.Context) {
 	scorebug = &Scorebug{
 		Config: Config{
+			MatchType:       "team",
+			RaceTo:          5,
 			ShowTeamScore:   true,
 			ShowPlayerScore: true,
 		},
@@ -151,6 +158,9 @@ func (s Scorebug) Validate() error {
 	g := s.Games
 	if m.HomeTeam == "" || m.AwayTeam == "" {
 		return errors.New("Teams must be set")
+	}
+	if s.Config.MatchType == "single" {
+		return nil
 	}
 	for _, game := range g {
 		if game.HomePlayer == "" || game.AwayPlayer == "" {

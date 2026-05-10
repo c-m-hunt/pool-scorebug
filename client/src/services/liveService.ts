@@ -14,7 +14,8 @@ export const useLiveScorebugService = (
 	const [error, setError] = useState<Error | null>(null);
 
 	useEffect(() => {
-		const ws = new WebSocket("ws://localhost:8080/ws");
+		const wsProto = window.location.protocol === "https:" ? "wss" : "ws";
+		const ws = new WebSocket(`${wsProto}://${window.location.host}/ws`);
 		ws.onmessage = (event) => {
 			const json = JSON.parse(event.data);
 			console.log(json);

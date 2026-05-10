@@ -1,51 +1,105 @@
 .sidebar {
-    background-color: black;
-    text-align: left;
-    color: white;
-    opacity: 0.95;
+    background: linear-gradient(180deg, #0c0c0e 0%, #15151b 100%);
+    color: #f1f1f4;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: 0.03em;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
     width: 100%;
     height: 100vh;
-    margin-left: 0;
-    margin-right: 0;
+    margin: 0;
+    padding: 1rem 0.75rem;
+    box-shadow: inset -4px 0 18px rgba(0, 0, 0, 0.5);
 }
 
 .sidebar .container {
-    padding: 1rem;
+    padding: 0;
+}
+
+/* Header / description */
+.sidebar .row div.header {
+    font-size: 1.55em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #fff;
+    padding: 0.35rem 0 0.85rem;
+    margin-bottom: 0.5rem;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.18);
+}
+
+/* Default rows (game list) */
+.sidebar .row {
+    padding: 0.4rem 0.5rem;
+    margin: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    transition: background-color 0.15s ease;
 }
 
 .sidebar .row div {
     text-align: left;
-    font-size: 1.3em;
+    font-size: 1.25em;
+    font-weight: 500;
+    color: #d8d8de;
 }
+
+/* Match-title rows (home + away team summary) */
+.sidebar .row.match-title {
+    padding: 0.55rem 0.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
 .sidebar .row.match-title div {
-    text-align: left;
-    font-size: 1.5em;
-    font-weight: bold;
-}
-.sidebar .row div.header {
-    font-size: 1.6em;
-    font-weight: bold;
-}
-.sidebar .row {
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid #333;
-}
-.sidebar .row.live {
-    background-color: silver;
-    color: black;
-    font-weight: bold;
-    padding-left: 0.5rem;
+    font-size: 1.45em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #fff;
 }
 
-.sidebar .row.color-red {
-    border-right: 1rem solid red;
-}
-  
-  .sidebar .row.color-yellow {
-    border-right: 1rem solid yellow;
+/* Spacing between match block and games list */
+.sidebar .match {
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.18);
 }
 
-.sidebar .game .score, .sidebar .row.match-title .score {
+/* Score column */
+.sidebar .game .score,
+.sidebar .row.match-title .score {
     text-align: right;
-    padding-right: 1rem;
+    padding-right: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: #fff;
+}
+
+/* Live row highlight */
+.sidebar .row.live {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.92) 0%, rgba(220, 220, 226, 0.85) 100%);
+    color: #111;
+    font-weight: 700;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+    text-shadow: none;
+}
+
+.sidebar .row.live div {
+    color: #111;
+    font-weight: 700;
+}
+
+/* Colour stripe on live rows (right-side accent) */
+.sidebar .row.color-red {
+    box-shadow: inset -0.7rem 0 0 0 #d62828;
+    padding-right: 1.2rem;
+}
+
+.sidebar .row.color-yellow {
+    box-shadow: inset -0.7rem 0 0 0 #f4c542;
+    padding-right: 1.2rem;
+}
+
+/* Each game block — subtle separation between matches */
+.sidebar .game {
+    padding: 0;
+    margin-bottom: 0.15rem;
 }

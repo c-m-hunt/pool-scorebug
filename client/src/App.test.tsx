@@ -22,6 +22,8 @@ const gamesTest = [
 ];
 
 const configTest: Config = {
+	matchType: "team",
+	raceTo: 5,
 	showTeamScore: true,
 	showPlayerScore: true,
 };
@@ -33,7 +35,7 @@ test("renders test match", () => {
 });
 
 test("renders test match with team", () => {
-	const configTest2 = { showPlayerScore: true, showTeamScore: false };
+	const configTest2: Config = { matchType: "team", raceTo: 5, showPlayerScore: true, showTeamScore: false };
 	render(<Scorebug match={matchTest} config={configTest2} games={gamesTest} />);
 	const linkElement = screen.queryByText(/Home Team/i);
 	expect(linkElement).toBeNull();

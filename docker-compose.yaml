@@ -5,7 +5,7 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "8080:8080"
+      - "8090:8080"
     volumes:
       # Remove this if you don't want to persist the state
       - ./state:/state

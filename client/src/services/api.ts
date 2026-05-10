@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import { Scorebug } from "../types";
 
-const apiPort = "8080";
-const host = window.location.hostname;
-export const baseUrl = `http://${host}:${apiPort}`;
+export const baseUrl = `${window.location.protocol}//${window.location.host}`;
 
 interface ScorebugServiceResponse extends ServiceResponse {
 	scorebug?: Scorebug;

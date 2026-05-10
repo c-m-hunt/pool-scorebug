@@ -113,18 +113,21 @@ export const Admin = () => {
 								<Card.Body>
 									<Match
 										match={scorebugState.match}
+										matchType={scorebugState.config.matchType || "team"}
 										saveMatch={saveMatchDetails}
 									/>
 								</Card.Body>
 							</Card>
-							<Card>
-								<Card.Header>
-									<Card.Title>Games</Card.Title>
-								</Card.Header>
-								<Card.Body>
-									<Games games={games} saveGames={saveGames} />
-								</Card.Body>
-							</Card>
+							{scorebugState.config.matchType !== "single" && (
+								<Card>
+									<Card.Header>
+										<Card.Title>Games</Card.Title>
+									</Card.Header>
+									<Card.Body>
+										<Games games={games} saveGames={saveGames} />
+									</Card.Body>
+								</Card>
+							)}
 						</>
 					)}
 					{!isResetting && (
