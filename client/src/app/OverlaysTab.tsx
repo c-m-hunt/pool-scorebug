@@ -2,6 +2,7 @@ import { useState } from "react";
 import { type Caption, type Layer, layers, type Theme } from "../types";
 import { api, type Board } from "./api";
 import type { TabProps } from "./Control";
+import { ObsSetup } from "./ObsSetup";
 import { Choice, Confirm, Copy, ErrorText, Field, Form, useTask } from "./ui";
 
 const about: Record<Layer, [name: string, text: string]> = {
@@ -71,11 +72,12 @@ export function OverlaysTab({
 				</section>
 			</div>
 			<div>
+				<ObsSetup overlayUrl={board.overlayUrl} />
 				<section>
 					<h2>Links for OBS</h2>
 					<p>
-						Add a browser source of 1920 × 1080 with the Program link. The
-						switches on this page then control what it shows.
+						To set OBS up by hand, add a browser source of 1920 × 1080 with the
+						Program link. The switches on this page then control what it shows.
 					</p>
 					<div className="link">
 						<strong>Program</strong>

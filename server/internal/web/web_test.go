@@ -365,6 +365,10 @@ func TestPagesAndHeaders(t *testing.T) {
 		if framable := strings.HasSuffix(csp, "frame-ancestors 'self'"); framable != strings.HasPrefix(path, "/o/") {
 			t.Errorf("%s: csp = %q", path, csp)
 		}
+		// Only the control page connects to OBS.
+		if obs := strings.Contains(csp, " ws://127.0.0.1:*"); csp != "" && obs == strings.HasPrefix(path, "/o/") {
+			t.Errorf("%s: csp = %q", path, csp)
+		}
 	}
 
 	req, _ := http.NewRequest("GET", e.url+"/", nil)

@@ -163,15 +163,20 @@ func (s *Server) requireHost(next http.Handler) http.Handler {
 // from this origin, with nothing inline.
 func secureHeaders(publicURL *url.URL, next http.Handler) http.Handler {
 	ws := "ws" + strings.TrimPrefix(publicURL.Scheme, "http") + "://" + publicURL.Host
-	csp := "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; " +
-		"connect-src 'self' " + ws + "; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors "
+	csp := func(connect, ancestors string) string {
+		return "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; " +
+			"connect-src 'self' " + ws + connect + "; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors " + ancestors
+	}
+	overlay := csp("", "'self'")
+	// The OBS setup connects to the OBS on the person's own computer.
+	control := csp(" ws://127.0.0.1:*", "'none'")
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
 		// The control page shows overlays in a frame. Nothing else is framed.
 		if strings.HasPrefix(r.URL.Path, "/o/") {
-			h.Set("Content-Security-Policy", csp+"'self'")
+			h.Set("Content-Security-Policy", overlay)
 		} else {
-			h.Set("Content-Security-Policy", csp+"'none'")
+			h.Set("Content-Security-Policy", control)
 		}
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "no-referrer")

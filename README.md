@@ -12,8 +12,15 @@ and the overlays in OBS change at once, anywhere on the internet.
 
 ## Overlays
 
-Add a browser source of **1920 × 1080** in OBS and use the **Program** link from
-the Overlays tab. The switches on that tab then control what the stream shows.
+**Set up OBS** on the Overlays tab makes all the scenes. Use it in Chrome, Edge or
+Firefox on the computer that runs OBS 28 or later, with the WebSocket server on
+(**Tools → WebSocket Server Settings**). It adds scenes with names that start with
+`Pool:` and deletes nothing. Add your camera to the scene `Pool: Camera`, and it
+shows in the others. Run it again to point the same scenes to another board or to
+new links.
+
+To do it by hand, add a browser source of **1920 × 1080** and use the **Program**
+link from the same tab. The switches on that tab then control what the stream shows.
 A full-frame overlay hides the small ones while it is on.
 
 | Layer | Shows |

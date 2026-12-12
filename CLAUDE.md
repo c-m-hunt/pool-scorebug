@@ -18,6 +18,10 @@ One container: a Go server that also serves the built React client.
   - `main.go`: `serve`, and the operator commands `invite`, `reset`, `backup`.
 - **`client/`**: React, TypeScript, Vite. Two separate pages:
   - `app.html` / `src/app`: the control app, designed for a phone first.
+  - `src/obs`: makes the OBS scenes through obs-websocket, from the browser to the
+    person's own computer. The server has no part in it. It must never delete or
+    move anything in OBS. Port 4455 on a development machine can be a real OBS
+    with a real stream, so test on another port.
   - `overlay.html` / `src/overlay`: the overlays. No sign-in, read-only.
 - **Kubernetes manifests** are in the `server-setup` repo, in
   `tf/modules/sites/pool-scorebug`. A push to `main` there applies at once.
@@ -34,7 +38,8 @@ One container: a Go server that also serves the built React client.
 - Register a route with `user(...)` or `admin(...)` in `web/server.go` unless it
   must be public, and add it to `TestEverythingPrivateNeedsASession`.
 - A change that removes access must also close sockets, through `hub`.
-- The content security policy allows nothing inline and no other origin. Fonts are
+- The content security policy allows nothing inline and no other origin, except
+  that the control page can open a WebSocket to `127.0.0.1` for OBS. Fonts are
   bundled. React `style` props are fine.
 - Never log a path or a token. Log `r.Pattern`.
 - The app is one replica: the hub, the throttle and passkey challenges are in memory.
