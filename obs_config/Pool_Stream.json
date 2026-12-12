@@ -156,12 +156,12 @@
                         "locked": false,
                         "rot": 0.0,
                         "pos": {
-                            "x": 286.0,
-                            "y": 128.0
+                            "x": 0.0,
+                            "y": 0.0
                         },
                         "scale": {
-                            "x": 1.684999942779541,
-                            "y": 1.684999942779541
+                            "x": 1.0,
+                            "y": 1.0
                         },
                         "align": 5,
                         "bounds_type": 0,
@@ -268,11 +268,11 @@
                         "rot": 0.0,
                         "pos": {
                             "x": 0.0,
-                            "y": 312.0
+                            "y": 0.0
                         },
                         "scale": {
-                            "x": 1.2799999713897705,
-                            "y": 1.2799999713897705
+                            "x": 1.0,
+                            "y": 1.0
                         },
                         "align": 5,
                         "bounds_type": 0,
@@ -330,7 +330,9 @@
             "id": "browser_source",
             "versioned_id": "browser_source",
             "settings": {
-                "url": "http://localhost:8080/scoreboard"
+                "url": "https://scorebug.chris-hunt.net/o/YOUR-OVERLAY-TOKEN/scoreboard",
+                "width": 1920,
+                "height": 1080
             },
             "mixers": 255,
             "sync": 0,
@@ -362,8 +364,9 @@
             "id": "browser_source",
             "versioned_id": "browser_source",
             "settings": {
-                "url": "http://localhost:8080/scorebug/",
-                "width": 1500
+                "url": "https://scorebug.chris-hunt.net/o/YOUR-OVERLAY-TOKEN/scorebug",
+                "width": 1920,
+                "height": 1080
             },
             "mixers": 255,
             "sync": 0,

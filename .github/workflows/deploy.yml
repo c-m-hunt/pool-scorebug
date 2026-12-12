@@ -1,0 +1,149 @@
+name: Test and deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'obs_config/**'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: eu-west-1
+  ECR_REPOSITORY: sites/pool-scorebug
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+
+      - name: Server
+        working-directory: server
+        run: |
+          go vet ./...
+          go test -race ./...
+          go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: yarn
+          cache-dependency-path: client/yarn.lock
+
+      - name: Client
+        working-directory: client
+        run: |
+          yarn install --frozen-lockfile
+          yarn lint
+          yarn test
+          yarn build
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Log in to Amazon ECR
+        id: ecr-login
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.ecr-login.outputs.registry }}/${{ env.ECR_REPOSITORY }}:latest
+            ${{ steps.ecr-login.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Run the image that the cluster will pull, with the same restrictions,
+      # before the cluster is told about it. If this fails, the manifest still
+      # points to the last image that worked.
+      - name: Smoke test the built image
+        env:
+          IMAGE: ${{ steps.ecr-login.outputs.registry }}/${{ env.ECR_REPOSITORY }}@${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          docker run -d --name smoke -p 8080:8080 -e PUBLIC_URL=http://localhost:8080 \
+            --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --memory 256m -v smoke:/data "$IMAGE"
+          trap 'docker logs smoke 2>&1 | tail -40' ERR
+          curl -fsS --retry 20 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:8080/readyz
+
+          check() {
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080$1")
+            printf '  %-20s %s\n' "$1" "$code"
+            [ "$code" = "$2" ]
+          }
+          check / 200
+          check /o/x/program 200
+          check /api/boards 401
+          check /api/admin/users 401
+          check /.env 404
+          docker exec smoke /scorebug invite smoke@example.com > /dev/null
+
+      - name: Bump image digest in server-setup
+        env:
+          DEPLOY_KEY: ${{ secrets.SERVER_REPO_DEPLOY_KEY }}
+          NEW_DIGEST: ${{ steps.build.outputs.digest }}
+          REGISTRY: ${{ steps.ecr-login.outputs.registry }}
+        run: |
+          set -euo pipefail
+
+          mkdir -p ~/.ssh
+          echo "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes"
+
+          git clone --depth 1 git@github.com:c-m-hunt/server-setup.git /tmp/server-setup
+          cd /tmp/server-setup
+          git config user.name  "pool-scorebug CI"
+          git config user.email "ci@pool-scorebug.local"
+
+          MANIFEST=tf/modules/sites/pool-scorebug/manifests/deployment.yaml
+          sed -i -E \
+            "s#(${REGISTRY}/${ECR_REPOSITORY})(@sha256:[a-f0-9]+|:[A-Za-z0-9._-]+)#\1@${NEW_DIGEST}#g" \
+            "$MANIFEST"
+
+          if git diff --quiet; then
+            echo "Image digest unchanged, so there is nothing to push."
+            exit 0
+          fi
+
+          git commit -am "chore(pool-scorebug): bump image to ${NEW_DIGEST}
+
+          Auto-bump from c-m-hunt/pool-scorebug@${GITHUB_SHA}"
+          git push origin main

@@ -1,34 +1,26 @@
 # Client build
-FROM node:22-alpine as client-builder
-
-WORKDIR /app
-
-COPY client/package.json ./
-
-RUN yarn install
-
+FROM node:24-alpine AS client
+WORKDIR /src
+COPY client/package.json client/yarn.lock ./
+RUN yarn install --frozen-lockfile
 COPY client .
-
 RUN yarn build
 
-# Server build
-FROM golang:1.21-alpine as server-builder
+# Server build. Pure Go, so the binary needs nothing from the final image.
+FROM golang:1.27-alpine AS server
+WORKDIR /src
+COPY server/go.mod server/go.sum ./
+RUN go mod download
+COPY server .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /scorebug . \
+	&& mkdir /data
 
-WORKDIR /app
-
-COPY server . 
-
-RUN go build -o scorebug
-
-# Final image
-FROM alpine:latest
-
-WORKDIR /app/server
-
-COPY --from=client-builder /app/build /app/client/build
-COPY --from=server-builder /app/scorebug /app/server
-
-ENV PORT=8080
-
-ENTRYPOINT ["./scorebug", "start", "/app/client/build", "/state/state.json"]
-
+# No shell and no package manager, and it runs as an ordinary user (65532).
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=server /scorebug /scorebug
+COPY --from=server --chown=65532:65532 /data /data
+COPY --from=client /src/dist /app/client
+EXPOSE 8080
+VOLUME /data
+ENTRYPOINT ["/scorebug"]
+CMD ["serve"]
