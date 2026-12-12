@@ -25,7 +25,7 @@ A full-frame overlay hides the small ones while it is on.
 
 | Layer | Shows |
 | --- | --- |
-| `scorebug` | Bar at the bottom: match score, live game, ball colours, break |
+| `scorebug` | Bar at the bottom: team score, live game, ball colours. A cue ball marks who breaks |
 | `corner` | Small score box in the corner |
 | `race` | Frames won by each player, against the target |
 | `clock` | Shot clock |
@@ -40,7 +40,7 @@ A full-frame overlay hides the small ones while it is on.
 Each layer also has its own link, `/o/<token>/<layer>`, which is always visible.
 Use these to control the overlays with OBS scenes. Add `?side=left` or
 `?side=right` to move a layer that sits at an edge. There are three themes:
-Pulse (dark), Chalk (light) and Baize (green).
+Pulse (black and white), Chalk (light) and Baize (green).
 
 `obs_config/Pool_Stream.json` is a sample scene collection. Replace
 `YOUR-OVERLAY-TOKEN` in it with the token from your link.

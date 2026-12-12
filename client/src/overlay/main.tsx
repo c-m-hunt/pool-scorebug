@@ -1,5 +1,4 @@
-import "@fontsource-variable/bricolage-grotesque";
-import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/archivo";
 import "./overlay.css";
 import { createRoot } from "react-dom/client";
 import { Overlay } from "./Overlay";

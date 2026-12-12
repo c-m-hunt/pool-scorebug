@@ -170,3 +170,22 @@ func TestNewMatch(t *testing.T) {
 		t.Fatalf("new match = %+v", cleared)
 	}
 }
+
+func TestDeciderIsTheLastPossibleFrame(t *testing.T) {
+	s := New()
+	m := fields(s)
+	m.RaceTo = 2
+	id := s.Games[0].ID
+	s = must(t, s, Op{Type: "match", Match: m}, frame(id, Home, 1))
+	if s.View().Games[0].Decider {
+		t.Fatal("1-0 in a race to 2 is not a decider")
+	}
+	s = must(t, s, frame(id, Away, 1))
+	if !s.View().Games[0].Decider {
+		t.Fatal("1-1 in a race to 2 is a decider")
+	}
+	s = must(t, s, frame(id, Home, 1))
+	if s.View().Games[0].Decider {
+		t.Fatal("a game that is won has no decider")
+	}
+}

@@ -148,6 +148,8 @@ type GameView struct {
 	// Breaking is who breaks in the current frame. Breaker, on the embedded
 	// game, is who broke first.
 	Breaking Side `json:"breaking"`
+	// Decider is true while the next frame wins the game for either player.
+	Decider bool `json:"decider"`
 }
 
 // View is the only shape that leaves the server.
@@ -200,6 +202,7 @@ func (s State) View() View {
 		if s.AlternateBreak && g.Breaker != "" && len(g.Frames)%2 == 1 {
 			gv.Breaking = g.Breaker.other()
 		}
+		gv.Decider = s.RaceTo > 1 && gv.Score == Score{s.RaceTo - 1, s.RaceTo - 1}
 		switch gv.Winner {
 		case Home:
 			won.Home++

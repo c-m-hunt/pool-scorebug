@@ -68,6 +68,11 @@
   resolved "https://registry.yarnpkg.com/@biomejs/cli-win32-x64/-/cli-win32-x64-2.6.11.tgz#a15a9735f6fbc991b308f06c4fa52b84d6bf6284"
   integrity sha512-437Nx3EftvyX0c6HwOPmtehmgjLR5sROsNEilp7sb+6rUmYPTjItsC6AG+Cuhp/xbgi0deMQ9+lyo1CKvxwHJQ==
 
+"@fontsource-variable/archivo@^5.3.1":
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/archivo/-/archivo-5.3.1.tgz#aa2c9bc25035c27a91a917248190ff6ea145990d"
+  integrity sha512-kslyKExv7f1/M2puYDcNKh7cqWIBkkjKguP4cX2luuXuAW4Ogzz9DFvm6g8p92sozdTBUaxum0KNyrLvZt+DYg==
+
 "@fontsource-variable/bricolage-grotesque@^5.3.2":
   version "5.3.2"
   resolved "https://registry.yarnpkg.com/@fontsource-variable/bricolage-grotesque/-/bricolage-grotesque-5.3.2.tgz#bcd9290ef3391f095050a5afccd662a7cf4814ca"

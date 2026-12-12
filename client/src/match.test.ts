@@ -20,6 +20,7 @@ const game = (id: string, over: Partial<Game> = {}): Game => ({
 	winner: "",
 	live: false,
 	breaking: "",
+	decider: false,
 	...over,
 });
 const view = (...games: Game[]) => ({ games }) as View;

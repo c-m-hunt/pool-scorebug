@@ -28,6 +28,8 @@ export interface Game {
 	live: boolean;
 	/** Who breaks in the current frame. */
 	breaking: Side | "";
+	/** The next frame wins the game for either player. */
+	decider: boolean;
 }
 
 export interface Caption {

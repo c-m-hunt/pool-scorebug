@@ -20,7 +20,7 @@ const about: Record<Layer, [name: string, text: string]> = {
 };
 
 const themeNames: [Theme, string][] = [
-	["pulse", "Pulse (dark)"],
+	["pulse", "Pulse (black and white)"],
 	["chalk", "Chalk (light)"],
 	["baize", "Baize (green)"],
 ];
