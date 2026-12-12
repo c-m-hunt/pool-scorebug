@@ -168,7 +168,8 @@ function ScoreTab({ view, send }: TabProps) {
 					</ul>
 				</section>
 			)}
-			<ClockControl view={view} send={send} />
+			{/* Most leagues have no shot clock, so it stays out of the way. */}
+			{view.show.clock && <ClockControl view={view} send={send} />}
 		</>
 	);
 }
@@ -291,12 +292,9 @@ function ClockControl({ view, send }: TabProps) {
 				</button>
 				<button
 					type="button"
-					aria-pressed={!!view.show.clock}
-					onClick={() =>
-						send({ type: "show", layer: "clock", on: !view.show.clock })
-					}
+					onClick={() => send({ type: "show", layer: "clock", on: false })}
 				>
-					{view.show.clock ? "Hide on stream" : "Show on stream"}
+					Turn off
 				</button>
 			</div>
 			<Choice

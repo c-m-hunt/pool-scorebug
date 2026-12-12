@@ -13,7 +13,10 @@ const about: Record<Layer, [name: string, text: string]> = {
 	versus: ["Player intro", "The two players of the live game, full frame"],
 	result: ["Result", "Who won, or who leads, full frame"],
 	race: ["Race", "Frames won by each player, against the target"],
-	clock: ["Shot clock", "The countdown for each shot"],
+	clock: [
+		"Shot clock",
+		"The countdown for each shot. Switch it on to get its buttons on the Score tab",
+	],
 	lowerthird: ["Lower third", "A caption for a name or a message"],
 	ticker: ["Ticker", "A line of text that scrolls across the bottom"],
 	holding: ["Holding screen", "A full screen for before and after the match"],
