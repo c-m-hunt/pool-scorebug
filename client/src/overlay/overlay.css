@@ -26,7 +26,7 @@ body {
 	--dim: #cdd3d9;
 	--plate-rgb: 244, 246, 248;
 	--plate-2-rgb: 213, 218, 224;
-	--on-plate: #14181d;
+	--on-plate: #0b0e12;
 	--accent: #f2b81c;
 	--red: #c8242f;
 	--yellow: #f2b81c;
@@ -534,11 +534,11 @@ body {
 	font-size: 1.3em;
 	font-weight: 800;
 }
-.scoreboard-game > [data-lost="true"] {
-	font-weight: 400;
+.scoreboard-game > [data-lost="true"],
+.scoreboard-game[data-live="true"] > [data-lost="true"] {
+	font-weight: 500;
 }
 .scoreboard-game > [data-lost="true"] b {
-	color: var(--dim);
 	font-weight: 500;
 }
 .scoreboard-game[data-live="true"] {
@@ -654,8 +654,7 @@ body {
 }
 .sidebar-game [data-lost="true"],
 .sidebar-game [data-lost="true"] b {
-	color: var(--dim);
-	font-weight: 400;
+	font-weight: 500;
 }
 .sidebar-game[data-live="true"] {
 	--surface: var(--plate);
