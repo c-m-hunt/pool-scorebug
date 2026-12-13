@@ -1,0 +1,918 @@
+/* Overlays are drawn for a 1920 x 1080 source, where 1rem = 16px. All sizes are
+   in rem, and rem follows the width of the source, so other sizes also work. */
+html {
+	font-size: calc(100vw / 120);
+}
+html,
+body {
+	margin: 0;
+	background: transparent;
+	overflow: hidden;
+}
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+/* ---- Themes --------------------------------------------------------------
+   There are three surfaces: the colour of a team, a plate for names, and ink
+   for scores. The picture shows through them, so a theme gives each one as
+   red, green, blue, and .layer adds how solid it is. */
+.stage {
+	--ink-rgb: 20, 24, 29;
+	--ink-2-rgb: 44, 52, 61;
+	--on-ink: #ffffff;
+	--dim: #cdd3d9;
+	--plate-rgb: 244, 246, 248;
+	--plate-2-rgb: 213, 218, 224;
+	--on-plate: #0b0e12;
+	--accent: #f2b81c;
+	--red: #c8242f;
+	--yellow: #f2b81c;
+	--urgent: #ff7d74;
+	--shadow: 0 0.4rem 1.5rem rgba(0, 0, 0, 0.35);
+	--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+	position: fixed;
+	inset: 0;
+	color: var(--on-ink);
+	font-family: "Archivo Variable", system-ui, sans-serif;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.1;
+}
+.stage[data-theme="chalk"] {
+	--ink-rgb: 228, 225, 214;
+	--ink-2-rgb: 211, 207, 192;
+	--on-ink: #161a22;
+	--dim: #4b505a;
+	--plate-rgb: 255, 255, 255;
+	--plate-2-rgb: 236, 235, 229;
+	--on-plate: #161a22;
+	--accent: #215fb4;
+	--urgent: #b3131f;
+}
+.stage[data-theme="baize"] {
+	--ink-rgb: 8, 41, 31;
+	--ink-2-rgb: 17, 72, 58;
+	--on-ink: #fff6df;
+	--dim: #d3d0b4;
+	--plate-rgb: 255, 246, 223;
+	--plate-2-rgb: 221, 215, 192;
+	--on-plate: #08291f;
+	--accent: #e9c46a;
+}
+
+/* ---- Surfaces ------------------------------------------------------------
+   Do not put one surface on another: two that are see-through make a grey.
+   --cell is the width of the score at the end of a row, which the colour of the
+   row leaves out. */
+.layer {
+	--solid: 0.82;
+	--solid-2: 0.72;
+}
+.layer,
+.result,
+.holding {
+	--ink: rgba(var(--ink-rgb), var(--solid));
+	--ink-2: rgba(var(--ink-2-rgb), var(--solid));
+	--plate: rgba(var(--plate-rgb), var(--solid));
+	--plate-2: rgba(var(--plate-2-rgb), var(--solid-2));
+}
+.scorebug-player,
+.header > [data-side],
+.scoreboard-game > div,
+.sidebar-teams > div,
+.sidebar-game {
+	background:
+		linear-gradient(var(--surface), var(--surface)) left /
+		calc(100% - var(--cell)) 100% no-repeat;
+}
+.scorebug-player[data-side="away"],
+.header > [data-side="away"],
+.scoreboard-game > [data-side="away"] {
+	background-position: right;
+}
+.header > [data-side],
+.sidebar-teams > div {
+	--surface: rgba(var(--team-rgb), var(--solid));
+}
+
+/* ---- Shared parts -------------------------------------------------------- */
+.ball {
+	flex: none;
+	width: 1em;
+	height: 1em;
+	border-radius: 50%;
+}
+.ball.red,
+.ball.yellow {
+	background: var(--c);
+	box-shadow: inset 0 0 0 0.08em rgba(0, 0, 0, 0.25);
+}
+.ball.cue {
+	background: #fffdf6;
+	box-shadow: inset 0 0 0 0.11em #7d8590;
+}
+.red {
+	--c: var(--red);
+}
+.yellow {
+	--c: var(--yellow);
+}
+.digit {
+	display: inline-block;
+	min-width: 1.2em;
+	text-align: center;
+}
+.pop {
+	animation: pop 560ms var(--ease);
+}
+@keyframes pop {
+	35% {
+		transform: scale(1.3);
+	}
+}
+
+/* ---- Enter and leave ----------------------------------------------------- */
+.layer {
+	position: absolute;
+	inset: 0;
+	animation: arrive 500ms var(--ease) both;
+}
+.layer.leaving {
+	animation: leave 400ms ease-in both;
+}
+@keyframes arrive {
+	from {
+		opacity: 0;
+		transform: translateY(1.25rem);
+	}
+}
+@keyframes leave {
+	to {
+		opacity: 0;
+		transform: translateY(1.25rem);
+	}
+}
+
+/* ---- Scorebug ------------------------------------------------------------ */
+.scorebug {
+	position: absolute;
+	left: 50%;
+	bottom: 2.5rem;
+	width: 90rem;
+	margin-left: -45rem;
+	display: grid;
+	justify-items: center;
+	transition: bottom 400ms var(--ease);
+}
+.stage[data-ticker="true"] .scorebug {
+	bottom: 4.75rem;
+}
+.scorebug-match,
+.scorebug-game {
+	width: 100%;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 12rem minmax(0, 1fr);
+	box-shadow: var(--shadow);
+}
+.scorebug-match {
+	height: 3rem;
+}
+.scorebug-game {
+	height: 5rem;
+}
+/* The sides mirror each other, with the scores next to the middle. */
+.scorebug-team,
+.scorebug-player {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	white-space: nowrap;
+}
+.scorebug [data-side="home"] {
+	order: 1;
+}
+.scorebug-event,
+.scorebug-race {
+	order: 2;
+	display: grid;
+	place-items: center;
+	min-width: 0;
+}
+.scorebug [data-side="away"] {
+	order: 3;
+	flex-direction: row-reverse;
+}
+.scorebug-team {
+	justify-content: flex-end;
+	background: rgba(var(--team-rgb), var(--solid));
+	color: var(--on-team);
+	font-weight: 600;
+}
+.scorebug-team > span {
+	padding: 0 1.25rem;
+}
+.scorebug-team b {
+	align-self: stretch;
+	display: grid;
+	place-items: center;
+	width: 4.5rem;
+	background: rgba(0, 0, 0, 0.5);
+	color: #ffffff;
+	font-size: 2.1rem;
+	font-weight: 800;
+}
+.scorebug-event {
+	background: var(--ink);
+	font-size: 1.3rem;
+	font-weight: 500;
+}
+.scorebug-event span {
+	max-width: 100%;
+	padding: 0 0.5rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.scorebug-race {
+	background: var(--ink-2);
+	font-size: 1.65rem;
+	font-weight: 600;
+}
+.scorebug-title {
+	max-width: 100%;
+	padding: 0.6rem 2rem;
+	background: var(--ink);
+	font-size: 1.4rem;
+	font-weight: 600;
+}
+.scorebug-player {
+	gap: 1rem;
+	--cell: 6.25rem;
+	--surface: var(--plate);
+	color: var(--on-plate);
+	font-weight: 700;
+}
+.scorebug-player > span:not(.ball) {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	line-height: 1.25;
+}
+.scorebug-player[data-side="home"] > span:not(.ball) {
+	text-align: right;
+}
+.scorebug-player .ball {
+	font-size: 2.1rem;
+}
+.scorebug-player .ball:first-child {
+	font-size: 2.6rem;
+}
+.scorebug-player[data-side="home"] {
+	padding-left: 1.25rem;
+}
+.scorebug-player[data-side="away"] {
+	padding-right: 1.25rem;
+}
+.scorebug-player b {
+	align-self: stretch;
+	display: grid;
+	place-items: center;
+	width: var(--cell);
+	background: var(--ink);
+	color: var(--on-ink);
+	font-size: 3.6rem;
+	font-weight: 800;
+}
+.scorebug-player[data-lost="true"] {
+	--surface: var(--plate-2);
+	font-weight: 500;
+}
+
+/* ---- Corner -------------------------------------------------------------- */
+.corner {
+	position: absolute;
+	top: 2.5rem;
+	left: 2.5rem;
+	display: grid;
+	gap: 2px;
+	box-shadow: var(--shadow);
+	font-size: 1.35rem;
+}
+.corner-row {
+	display: grid;
+	grid-template-columns: 4.75rem 2.75rem 16rem 3.25rem;
+	height: 2.75rem;
+	line-height: 2.75rem;
+}
+.corner-row[data-singles="true"] {
+	grid-template-columns: 18rem 3.25rem;
+}
+.corner-team,
+.corner-total {
+	background: rgba(var(--team-rgb), var(--solid));
+	color: var(--on-team);
+	font-weight: 700;
+	text-align: center;
+}
+.corner-total {
+	box-shadow: inset 0 0 0 3rem rgba(0, 0, 0, 0.5);
+	color: #ffffff;
+}
+.corner-player {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	min-width: 0;
+	padding: 0 0.8rem;
+	background: var(--plate);
+	color: var(--on-plate);
+	font-weight: 600;
+}
+.corner-player > span:first-child {
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.corner-score {
+	background: var(--ink);
+	font-size: 1.75rem;
+	font-weight: 800;
+	text-align: center;
+}
+
+/* ---- Race ---------------------------------------------------------------- */
+.race {
+	position: absolute;
+	left: 50%;
+	bottom: 12rem;
+	transform: translateX(-50%);
+	display: grid;
+	gap: 2px;
+	box-shadow: var(--shadow);
+}
+.stage[data-ticker="true"] .race {
+	bottom: 14.25rem;
+}
+.race-row {
+	display: grid;
+	grid-template-columns: 17rem 1fr;
+	height: 2.75rem;
+}
+.race-name {
+	padding: 0 1.1rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	background: var(--plate);
+	color: var(--on-plate);
+	font-size: 1.35rem;
+	font-weight: 600;
+	line-height: 2.75rem;
+}
+.race-pips {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0 1.1rem;
+	background: var(--ink);
+}
+.pip {
+	flex: none;
+	width: 1.2rem;
+	height: 1.2rem;
+	box-shadow: inset 0 0 0 2px var(--dim);
+	transition: background 300ms;
+}
+.pip.won {
+	background: rgb(var(--team-rgb));
+}
+
+/* ---- Shot clock ---------------------------------------------------------- */
+.clock {
+	position: absolute;
+	right: 2.5rem;
+	bottom: 2.5rem;
+	display: grid;
+	place-items: center;
+	width: 7rem;
+	height: 6rem;
+	padding-bottom: 0.5rem;
+	background: var(--ink);
+	box-shadow: var(--shadow);
+	font-size: 3.6rem;
+	font-weight: 800;
+}
+.stage[data-ticker="true"] .clock {
+	bottom: 4.75rem;
+}
+.clock i {
+	position: absolute;
+	inset: auto 0 0;
+	height: 0.5rem;
+	background: currentColor;
+	transform-origin: left;
+	transition: transform 100ms linear;
+}
+.clock[data-running="false"] {
+	color: var(--dim);
+}
+.clock[data-urgent="true"] {
+	color: var(--urgent);
+}
+
+/* ---- Names and score at the top of a full-frame overlay ------------------- */
+.header {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 16rem minmax(0, 1fr);
+	height: 10.5rem;
+	box-shadow: var(--shadow);
+}
+.header > [data-side] {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	--cell: 10rem;
+	color: var(--on-team);
+	font-weight: 700;
+}
+.header > [data-side="home"] {
+	order: 1;
+	text-align: right;
+}
+.header-middle {
+	order: 2;
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	gap: 0.6rem;
+	background: var(--ink);
+	font-weight: 600;
+	white-space: nowrap;
+}
+.header > [data-side="away"] {
+	order: 3;
+	flex-direction: row-reverse;
+}
+.header > [data-side] > span {
+	padding: 0 1.9rem;
+	text-wrap: balance;
+}
+.header b {
+	align-self: stretch;
+	display: grid;
+	place-items: center;
+	width: var(--cell);
+	background: var(--plate);
+	color: var(--on-plate);
+	font-size: 7.5rem;
+	font-weight: 800;
+	line-height: 1;
+}
+.header [data-lost="true"] b {
+	background: var(--plate-2);
+}
+
+/* ---- Scoreboard ---------------------------------------------------------- */
+.scoreboard {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	width: 98rem;
+}
+/* Rows get lower when there are many, so that a long list always fits. */
+.scoreboard-games {
+	--row: min(6rem, 44rem / var(--rows) - 0.6rem);
+	margin-top: 1.1rem;
+}
+.scoreboard-game {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	height: var(--row);
+	margin-bottom: 0.6rem;
+	break-inside: avoid;
+	font-size: min(2.4rem, var(--row) * 0.55);
+}
+.scoreboard-game > div {
+	display: flex;
+	align-items: center;
+	gap: 1.1rem;
+	min-width: 0;
+	--cell: 8rem;
+	--surface: var(--plate-2);
+	color: var(--on-plate);
+	font-weight: 600;
+}
+.scoreboard-game > [data-side="home"] {
+	padding-left: 1.4rem;
+	text-align: right;
+}
+.scoreboard-game > [data-side="away"] {
+	flex-direction: row-reverse;
+	padding-right: 1.4rem;
+}
+.scoreboard-game span:not(.ball) {
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	line-height: 1.25;
+}
+/* The two scores are as wide as the middle of the header. */
+.scoreboard-game b {
+	align-self: stretch;
+	display: grid;
+	place-items: center;
+	width: var(--cell);
+	background: var(--ink);
+	color: var(--on-ink);
+	font-size: 1.3em;
+	font-weight: 800;
+}
+.scoreboard-game > [data-lost="true"],
+.scoreboard-game[data-live="true"] > [data-lost="true"] {
+	font-weight: 500;
+}
+.scoreboard-game > [data-lost="true"] b {
+	font-weight: 500;
+}
+.scoreboard-game[data-live="true"] {
+	outline: 0.3rem solid var(--accent);
+}
+.scoreboard-game[data-live="true"] > div {
+	--surface: var(--plate);
+	font-weight: 700;
+}
+.scoreboard[data-many="true"] {
+	width: 112rem;
+}
+.scoreboard[data-many="true"] .scoreboard-games {
+	columns: 2;
+	column-gap: 1.5rem;
+	/* Room for the outline of the live game, which a column cuts off. */
+	margin: 0.8rem -0.3rem 0;
+	padding: 0.3rem;
+}
+.scoreboard[data-many="true"] .scoreboard-game {
+	font-size: min(1.6rem, var(--row) * 0.55);
+}
+.scoreboard[data-many="true"] .scoreboard-game > div {
+	--cell: 4rem;
+}
+
+/* ---- Sidebar -------------------------------------------------------------
+   It covers the most picture, so it is the least solid. The games are a darker
+   tint with light text, and only the live game has a plate. */
+.sidebar {
+	position: absolute;
+	inset: 0 0 0 auto;
+	width: 25rem;
+	padding: 1.5rem 1rem;
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	background: rgba(var(--ink-rgb), 0.5);
+}
+.sidebar-event {
+	font-size: 1.3rem;
+	font-weight: 600;
+}
+.sidebar-teams {
+	display: grid;
+	gap: 2px;
+}
+.sidebar-teams > div {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	height: 3.75rem;
+	padding-left: 1rem;
+	--cell: 4.5rem;
+	color: var(--on-team);
+	font-weight: 700;
+}
+.sidebar-teams > div > span {
+	min-width: 0;
+	padding-right: 0.5rem;
+}
+.sidebar-teams b {
+	flex: none;
+	align-self: stretch;
+	display: grid;
+	place-items: center;
+	width: var(--cell);
+	background: var(--plate);
+	color: var(--on-plate);
+	font-size: 2.6rem;
+	font-weight: 800;
+}
+.sidebar-games {
+	min-height: 0;
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+/* Rows shrink to fit, so that a long list never runs off the screen. */
+.sidebar-game {
+	flex: 0 1 4.75rem;
+	min-height: 0;
+	display: grid;
+	grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr);
+	--cell: 3rem;
+	--surface: rgba(var(--ink-rgb), 0.4);
+	font-size: 1.25rem;
+	font-weight: 600;
+	line-height: 1.2;
+	overflow: hidden;
+}
+.sidebar-game > div {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	padding-left: 1rem;
+}
+.sidebar-game > div > span:first-child {
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.sidebar-game b {
+	align-self: stretch;
+	display: grid;
+	place-items: center;
+	width: var(--cell);
+	background: rgba(var(--ink-rgb), 0.65);
+	color: var(--on-ink);
+	font-weight: 800;
+}
+.sidebar-game [data-lost="true"],
+.sidebar-game [data-lost="true"] b {
+	font-weight: 500;
+}
+.sidebar-game[data-live="true"] {
+	--surface: var(--plate);
+	color: var(--on-plate);
+	box-shadow: 0 0 0 0.25rem var(--accent);
+	font-weight: 700;
+}
+
+/* ---- Full-frame cards ---------------------------------------------------- */
+.card {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	background: rgba(10, 12, 15, 0.6);
+}
+.versus {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 14rem minmax(0, 1fr);
+	width: 104rem;
+	box-shadow: var(--shadow);
+}
+.versus-event,
+.result-event {
+	padding: 1rem 2rem;
+	background: var(--ink);
+	font-size: 1.9rem;
+	font-weight: 600;
+	text-align: center;
+}
+.versus-event {
+	grid-column: 1 / -1;
+}
+.versus-player {
+	display: grid;
+	grid-template-rows: auto 20rem;
+	color: var(--on-plate);
+}
+.versus-player[data-side="home"] {
+	order: 1;
+	text-align: right;
+}
+.versus-middle {
+	order: 2;
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	gap: 1.5rem;
+	background: var(--ink);
+}
+.versus-player[data-side="away"] {
+	order: 3;
+}
+.versus-player > span {
+	min-height: 1rem;
+	padding: 0 2.25rem;
+	background: rgba(var(--team-rgb), var(--solid));
+	color: var(--on-team);
+	font-weight: 600;
+	line-height: 4.5rem;
+	white-space: nowrap;
+}
+.versus-player > strong {
+	display: grid;
+	align-content: center;
+	padding: 0 2.25rem;
+	background: var(--plate);
+	font-weight: 800;
+	line-height: 1.05;
+}
+.versus-middle i {
+	font-size: 5rem;
+	font-style: normal;
+	font-weight: 800;
+	line-height: 1;
+}
+.versus-middle span {
+	font-size: 1.9rem;
+	font-weight: 600;
+}
+/* Less solid than the bar, so that the table stays in view behind it. */
+.card.light {
+	background: rgba(10, 12, 15, 0.25);
+}
+.result {
+	--solid: 0.65;
+	--solid-2: 0.55;
+	width: 98rem;
+	box-shadow: var(--shadow);
+}
+.result-line {
+	padding: 2.5rem 2rem;
+	background: var(--plate);
+	color: var(--on-plate);
+	font-weight: 800;
+	text-align: center;
+	white-space: nowrap;
+}
+.result .header {
+	height: 13rem;
+	box-shadow: none;
+}
+
+/* ---- Holding -------------------------------------------------------------
+   Solid, because it hides the table before a match and between games. */
+.holding {
+	--solid: 1;
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 1.5rem;
+	padding: 0 9rem 8rem;
+	background: var(--ink);
+	overflow: hidden;
+}
+.holding > :not(.holding-ball) {
+	z-index: 1;
+}
+.holding-event {
+	font-size: 2rem;
+	font-weight: 600;
+}
+.holding-title {
+	font-weight: 800;
+	line-height: 1;
+	white-space: nowrap;
+}
+.holding-subtitle {
+	color: var(--dim);
+	font-size: 2.5rem;
+}
+.holding-time {
+	color: var(--accent);
+	font-size: 7rem;
+	font-weight: 700;
+	line-height: 1;
+}
+.holding-match {
+	position: absolute;
+	inset: auto 0 0;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 8rem minmax(0, 1fr);
+	height: 8rem;
+	white-space: nowrap;
+}
+.holding-match > div {
+	display: flex;
+	align-items: center;
+	padding: 0 3rem;
+	background: rgb(var(--team-rgb));
+	color: var(--on-team);
+	font-weight: 700;
+}
+.holding-match > [data-side="home"] {
+	order: 1;
+	justify-content: flex-end;
+}
+.holding-match i {
+	order: 2;
+	display: grid;
+	place-items: center;
+	background: var(--plate);
+	color: var(--on-plate);
+	font-size: 3.5rem;
+	font-style: normal;
+	font-weight: 800;
+}
+.holding-match > [data-side="away"] {
+	order: 3;
+}
+.holding-ball {
+	position: absolute;
+	width: 22rem;
+	height: 22rem;
+	border-radius: 50%;
+	background: var(--c);
+	animation: drift 16s ease-in-out infinite alternate;
+}
+.holding-ball.red {
+	right: -4rem;
+	top: -4rem;
+}
+.holding-ball.yellow {
+	right: 7rem;
+	bottom: 4rem;
+	animation-delay: -8s;
+}
+@keyframes drift {
+	to {
+		transform: translate(-3rem, 2rem);
+	}
+}
+
+/* ---- Lower third --------------------------------------------------------- */
+.lowerthird {
+	position: absolute;
+	left: 2.5rem;
+	bottom: 13rem;
+	min-width: 24rem;
+	max-width: 52rem;
+	box-shadow: var(--shadow);
+}
+.stage[data-ticker="true"] .lowerthird {
+	bottom: 15.25rem;
+}
+.lowerthird strong,
+.lowerthird span {
+	display: block;
+	padding: 0.8rem 1.75rem;
+}
+.lowerthird strong {
+	background: var(--plate);
+	color: var(--on-plate);
+	font-weight: 700;
+	white-space: nowrap;
+}
+.lowerthird span {
+	background: var(--ink);
+	font-size: 1.5rem;
+	font-weight: 500;
+}
+
+/* ---- Ticker -------------------------------------------------------------- */
+.ticker {
+	position: absolute;
+	inset: auto 0 0;
+	height: 2.75rem;
+	overflow: hidden;
+	background: var(--ink);
+	font-size: 1.4rem;
+	font-weight: 600;
+	line-height: 2.75rem;
+	white-space: nowrap;
+}
+.ticker > div {
+	position: absolute;
+	left: 100%;
+	animation: scroll linear infinite;
+}
+@keyframes scroll {
+	to {
+		transform: translateX(calc(-100% - 100vw));
+	}
+}
+
+/* ---- ?side= moves the layers that sit at an edge ------------------------- */
+[data-side="right"] .corner,
+[data-side="right"] .lowerthird {
+	left: auto;
+	right: 2.5rem;
+}
+[data-side="left"] .clock {
+	right: auto;
+	left: 2.5rem;
+}
+[data-side="left"] .sidebar {
+	right: auto;
+	left: 0;
+}

@@ -1,15 +1,17 @@
-version: "3.8"
+# Local use. In the cluster, the manifests in the server-setup repo apply.
 services:
   scorebug:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    build: .
     ports:
-      - "8080:8080"
-    volumes:
-      # Remove this if you don't want to persist the state
-      - ./state:/state
+      - "127.0.0.1:8091:8080"
     environment:
-      # Remove both of these to set the environment to development and show debug logs
-      - ENVIRONMENT=production
-      - GIN_MODE=release
+      # This must be the address in the browser, or requests are refused.
+      PUBLIC_URL: http://localhost:8091
+    volumes:
+      - data:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  data:
