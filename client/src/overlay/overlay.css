@@ -17,14 +17,15 @@ body {
 
 /* ---- Themes --------------------------------------------------------------
    There are three surfaces: the colour of a team, a plate for names, and ink
-   for scores. */
+   for scores. The picture shows through them, so a theme gives each one as
+   red, green, blue, and .layer adds how solid it is. */
 .stage {
-	--ink: #14181d;
-	--ink-2: #2c343d;
+	--ink-rgb: 20, 24, 29;
+	--ink-2-rgb: 44, 52, 61;
 	--on-ink: #ffffff;
 	--dim: #cdd3d9;
-	--plate: #f4f6f8;
-	--plate-2: #d5dae0;
+	--plate-rgb: 244, 246, 248;
+	--plate-2-rgb: 213, 218, 224;
 	--on-plate: #14181d;
 	--accent: #f2b81c;
 	--red: #c8242f;
@@ -41,25 +42,60 @@ body {
 	line-height: 1.1;
 }
 .stage[data-theme="chalk"] {
-	--ink: #e4e1d6;
-	--ink-2: #d3cfc0;
+	--ink-rgb: 228, 225, 214;
+	--ink-2-rgb: 211, 207, 192;
 	--on-ink: #161a22;
 	--dim: #4b505a;
-	--plate: #ffffff;
-	--plate-2: #ecebe5;
+	--plate-rgb: 255, 255, 255;
+	--plate-2-rgb: 236, 235, 229;
 	--on-plate: #161a22;
 	--accent: #215fb4;
 	--urgent: #b3131f;
 }
 .stage[data-theme="baize"] {
-	--ink: #08291f;
-	--ink-2: #11483a;
+	--ink-rgb: 8, 41, 31;
+	--ink-2-rgb: 17, 72, 58;
 	--on-ink: #fff6df;
 	--dim: #d3d0b4;
-	--plate: #fff6df;
-	--plate-2: #ddd7c0;
+	--plate-rgb: 255, 246, 223;
+	--plate-2-rgb: 221, 215, 192;
 	--on-plate: #08291f;
 	--accent: #e9c46a;
+}
+
+/* ---- Surfaces ------------------------------------------------------------
+   Do not put one surface on another: two that are see-through make a grey.
+   --cell is the width of the score at the end of a row, which the colour of the
+   row leaves out. */
+.layer {
+	--solid: 0.82;
+	--solid-2: 0.72;
+}
+.layer,
+.result,
+.holding {
+	--ink: rgba(var(--ink-rgb), var(--solid));
+	--ink-2: rgba(var(--ink-2-rgb), var(--solid));
+	--plate: rgba(var(--plate-rgb), var(--solid));
+	--plate-2: rgba(var(--plate-2-rgb), var(--solid-2));
+}
+.scorebug-player,
+.header > [data-side],
+.scoreboard-game > div,
+.sidebar-teams > div,
+.sidebar-game {
+	background:
+		linear-gradient(var(--surface), var(--surface)) left /
+		calc(100% - var(--cell)) 100% no-repeat;
+}
+.scorebug-player[data-side="away"],
+.header > [data-side="away"],
+.scoreboard-game > [data-side="away"] {
+	background-position: right;
+}
+.header > [data-side],
+.sidebar-teams > div {
+	--surface: rgba(var(--team-rgb), var(--solid));
 }
 
 /* ---- Shared parts -------------------------------------------------------- */
@@ -171,7 +207,7 @@ body {
 }
 .scorebug-team {
 	justify-content: flex-end;
-	background: var(--team);
+	background: rgba(var(--team-rgb), var(--solid));
 	color: var(--on-team);
 	font-weight: 600;
 }
@@ -214,10 +250,10 @@ body {
 }
 .scorebug-player {
 	gap: 1rem;
-	background: var(--plate);
+	--cell: 6.25rem;
+	--surface: var(--plate);
 	color: var(--on-plate);
 	font-weight: 700;
-	transition: background 300ms;
 }
 .scorebug-player > span:not(.ball) {
 	flex: 1;
@@ -245,14 +281,14 @@ body {
 	align-self: stretch;
 	display: grid;
 	place-items: center;
-	width: 6.25rem;
+	width: var(--cell);
 	background: var(--ink);
 	color: var(--on-ink);
 	font-size: 3.6rem;
 	font-weight: 800;
 }
 .scorebug-player[data-lost="true"] {
-	background: var(--plate-2);
+	--surface: var(--plate-2);
 	font-weight: 500;
 }
 
@@ -277,7 +313,7 @@ body {
 }
 .corner-team,
 .corner-total {
-	background: var(--team);
+	background: rgba(var(--team-rgb), var(--solid));
 	color: var(--on-team);
 	font-weight: 700;
 	text-align: center;
@@ -325,9 +361,7 @@ body {
 .race-row {
 	display: grid;
 	grid-template-columns: 17rem 1fr;
-	align-items: center;
 	height: 2.75rem;
-	background: var(--ink);
 }
 .race-name {
 	padding: 0 1.1rem;
@@ -342,8 +376,10 @@ body {
 }
 .race-pips {
 	display: flex;
+	align-items: center;
 	gap: 0.35rem;
 	padding: 0 1.1rem;
+	background: var(--ink);
 }
 .pip {
 	flex: none;
@@ -353,7 +389,7 @@ body {
 	transition: background 300ms;
 }
 .pip.won {
-	background: var(--team);
+	background: rgb(var(--team-rgb));
 }
 
 /* ---- Shot clock ---------------------------------------------------------- */
@@ -400,7 +436,7 @@ body {
 	display: flex;
 	align-items: center;
 	justify-content: flex-end;
-	background: var(--team);
+	--cell: 10rem;
 	color: var(--on-team);
 	font-weight: 700;
 }
@@ -430,7 +466,7 @@ body {
 	align-self: stretch;
 	display: grid;
 	place-items: center;
-	width: 10rem;
+	width: var(--cell);
 	background: var(--plate);
 	color: var(--on-plate);
 	font-size: 7.5rem;
@@ -467,7 +503,8 @@ body {
 	align-items: center;
 	gap: 1.1rem;
 	min-width: 0;
-	background: var(--plate-2);
+	--cell: 8rem;
+	--surface: var(--plate-2);
 	color: var(--on-plate);
 	font-weight: 600;
 }
@@ -491,7 +528,7 @@ body {
 	align-self: stretch;
 	display: grid;
 	place-items: center;
-	width: 8rem;
+	width: var(--cell);
 	background: var(--ink);
 	color: var(--on-ink);
 	font-size: 1.3em;
@@ -508,7 +545,7 @@ body {
 	outline: 0.3rem solid var(--accent);
 }
 .scoreboard-game[data-live="true"] > div {
-	background: var(--plate);
+	--surface: var(--plate);
 	font-weight: 700;
 }
 .scoreboard[data-many="true"] {
@@ -524,11 +561,13 @@ body {
 .scoreboard[data-many="true"] .scoreboard-game {
 	font-size: min(1.6rem, var(--row) * 0.55);
 }
-.scoreboard[data-many="true"] .scoreboard-game b {
-	width: 4rem;
+.scoreboard[data-many="true"] .scoreboard-game > div {
+	--cell: 4rem;
 }
 
-/* ---- Sidebar ------------------------------------------------------------- */
+/* ---- Sidebar -------------------------------------------------------------
+   It covers the most picture, so it is the least solid. The games are a darker
+   tint with light text, and only the live game has a plate. */
 .sidebar {
 	position: absolute;
 	inset: 0 0 0 auto;
@@ -537,7 +576,7 @@ body {
 	display: flex;
 	flex-direction: column;
 	gap: 1rem;
-	background: var(--ink);
+	background: rgba(var(--ink-rgb), 0.5);
 }
 .sidebar-event {
 	font-size: 1.3rem;
@@ -553,15 +592,20 @@ body {
 	justify-content: space-between;
 	height: 3.75rem;
 	padding-left: 1rem;
-	background: var(--team);
+	--cell: 4.5rem;
 	color: var(--on-team);
 	font-weight: 700;
 }
+.sidebar-teams > div > span {
+	min-width: 0;
+	padding-right: 0.5rem;
+}
 .sidebar-teams b {
+	flex: none;
 	align-self: stretch;
 	display: grid;
 	place-items: center;
-	width: 4.5rem;
+	width: var(--cell);
 	background: var(--plate);
 	color: var(--on-plate);
 	font-size: 2.6rem;
@@ -580,8 +624,8 @@ body {
 	min-height: 0;
 	display: grid;
 	grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr);
-	background: var(--plate-2);
-	color: var(--on-plate);
+	--cell: 3rem;
+	--surface: rgba(var(--ink-rgb), 0.4);
 	font-size: 1.25rem;
 	font-weight: 600;
 	line-height: 1.2;
@@ -603,16 +647,19 @@ body {
 	align-self: stretch;
 	display: grid;
 	place-items: center;
-	width: 3rem;
-	background: var(--ink-2);
+	width: var(--cell);
+	background: rgba(var(--ink-rgb), 0.65);
 	color: var(--on-ink);
 	font-weight: 800;
 }
-.sidebar-game [data-lost="true"] {
+.sidebar-game [data-lost="true"],
+.sidebar-game [data-lost="true"] b {
+	color: var(--dim);
 	font-weight: 400;
 }
 .sidebar-game[data-live="true"] {
-	background: var(--plate);
+	--surface: var(--plate);
+	color: var(--on-plate);
 	box-shadow: 0 0 0 0.25rem var(--accent);
 	font-weight: 700;
 }
@@ -645,7 +692,6 @@ body {
 .versus-player {
 	display: grid;
 	grid-template-rows: auto 20rem;
-	background: var(--plate);
 	color: var(--on-plate);
 }
 .versus-player[data-side="home"] {
@@ -666,15 +712,17 @@ body {
 .versus-player > span {
 	min-height: 1rem;
 	padding: 0 2.25rem;
-	background: var(--team);
+	background: rgba(var(--team-rgb), var(--solid));
 	color: var(--on-team);
 	font-weight: 600;
 	line-height: 4.5rem;
 	white-space: nowrap;
 }
 .versus-player > strong {
-	align-self: center;
+	display: grid;
+	align-content: center;
 	padding: 0 2.25rem;
+	background: var(--plate);
 	font-weight: 800;
 	line-height: 1.05;
 }
@@ -688,7 +736,13 @@ body {
 	font-size: 1.9rem;
 	font-weight: 600;
 }
+/* Less solid than the bar, so that the table stays in view behind it. */
+.card.light {
+	background: rgba(10, 12, 15, 0.25);
+}
 .result {
+	--solid: 0.65;
+	--solid-2: 0.55;
 	width: 98rem;
 	box-shadow: var(--shadow);
 }
@@ -705,8 +759,10 @@ body {
 	box-shadow: none;
 }
 
-/* ---- Holding ------------------------------------------------------------- */
+/* ---- Holding -------------------------------------------------------------
+   Solid, because it hides the table before a match and between games. */
 .holding {
+	--solid: 1;
 	position: absolute;
 	inset: 0;
 	display: flex;
@@ -751,7 +807,7 @@ body {
 	display: flex;
 	align-items: center;
 	padding: 0 3rem;
-	background: var(--team);
+	background: rgb(var(--team-rgb));
 	color: var(--on-team);
 	font-weight: 700;
 }

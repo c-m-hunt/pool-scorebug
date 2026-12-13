@@ -54,10 +54,13 @@ const longestWord = (...texts: string[]) =>
 		.flatMap((text) => text.split(/\s+/))
 		.reduce((a, b) => (b.length > a.length ? b : a));
 
+const channels = (colour: string) =>
+	[1, 3, 5].map((i) => Number.parseInt(colour.slice(i, i + 2), 16));
+
 /** White text, unless the colour of the team is too light for it. */
 function textOn(colour: string): string {
-	const [r, g, b] = [1, 3, 5].map((i) => {
-		const c = Number.parseInt(colour.slice(i, i + 2), 16) / 255;
+	const [r, g, b] = channels(colour).map((value) => {
+		const c = value / 255;
 		return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 	});
 	const contrast = 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
@@ -66,7 +69,7 @@ function textOn(colour: string): string {
 
 const teamStyle = (team: Team) =>
 	({
-		"--team": team.colour,
+		"--team-rgb": channels(team.colour).join(", "),
 		"--on-team": textOn(team.colour),
 	}) as React.CSSProperties;
 
@@ -381,7 +384,7 @@ export function Result({ view }: LayerProps) {
 	if (!ahead && view.complete) line = "Match drawn";
 
 	return (
-		<div className="card">
+		<div className="card light">
 			<div className="result">
 				<div className="result-line" style={sizeFor(line, 5, 25)}>
 					{line}

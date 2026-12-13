@@ -49,6 +49,8 @@ One container: a Go server that also serves the built React client.
 Overlays are drawn for 1920 × 1080, where `1rem` = 16px, and scale with the width
 of the source. Use `rem` only. Colours come from the theme variables on `.stage`.
 The page background must stay transparent.
+Panels are see-through (`--solid` in `overlay.css`), except the holding screen. Do not
+put one panel on another, because the two colours mix.
 
 ## Checks
 
